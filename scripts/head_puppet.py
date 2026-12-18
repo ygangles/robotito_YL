@@ -6,25 +6,28 @@ import time
 import numpy as np
 from mini_bdx_runtime.rustypot_position_hwi import HWI
 from mini_bdx_runtime.duck_config import DuckConfig
-from mini_bdx_runtime.xbox_controller import XBoxController
-
-
-from mini_bdx_runtime.eyes import Eyes
-from mini_bdx_runtime.sounds import Sounds
-from mini_bdx_runtime.antennas import Antennas
-from mini_bdx_runtime.projector import Projector
+from mini_bdx_runtime.hardware import make_controller
 
 duck_config = DuckConfig()
 
-xbox_controller = XBoxController(50, only_head_control=True)
+# PS4 on the RDK X5, Xbox on the original Raspberry Pi (see duck_config.json "gamepad")
+xbox_controller = make_controller(duck_config, 50, only_head_control=True)
 
 if duck_config.speaker:
+    from mini_bdx_runtime.sounds import Sounds
+
     sounds = Sounds(volume=1.0, sound_directory="../mini_bdx_runtime/assets/")
 if duck_config.antennas:
+    from mini_bdx_runtime.antennas import Antennas
+
     antennas = Antennas()
 if duck_config.eyes:
+    from mini_bdx_runtime.eyes import Eyes
+
     eyes = Eyes()
 if duck_config.projector:
+    from mini_bdx_runtime.projector import Projector
+
     projector = Projector()
 
 hwi = HWI(duck_config)

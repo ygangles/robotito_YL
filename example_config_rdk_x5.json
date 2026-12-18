@@ -1,0 +1,54 @@
+{
+    "platform": "rdk_x5",
+    "serial_port": "/dev/ttyACM0",
+    "start_paused": true,
+    "imu_upside_down": false,
+    "phase_frequency_factor_offset": 0.0,
+    "imu": {
+        "type": "dfrobot_sen0696",
+        "i2c_bus": 5,
+        "i2c_address": "0x4A",
+        "axes": ["x", "y", "z"],
+        "gyro_bias": [0.0, 0.0, 0.0],
+        "read_delay_s": 0.01,
+        "accel_range_g": 8,
+        "gyro_range_dps": 2000
+    },
+    "gamepad": {
+        "type": "ps4",
+        "deadzone": 0.08,
+        "button_map": {},
+        "axis_map": {}
+    },
+    "feet_contacts": {
+        "backend": "hobot",
+        "left_pin": 15,
+        "right_pin": 13,
+        "active_low": true,
+        "fixed_value": [true, true]
+    },
+    "expression_features": {
+        "eyes": false,
+        "projector": false,
+        "antennas": false,
+        "speaker": false,
+        "microphone": false,
+        "camera": false
+    },
+    "joints_offsets": {
+        "left_hip_yaw": 0.0,
+        "left_hip_roll": 0.0,
+        "left_hip_pitch": 0.0,
+        "left_knee": 0.0,
+        "left_ankle": 0.0,
+        "neck_pitch": 0.0,
+        "head_pitch": 0.0,
+        "head_yaw": 0.0,
+        "head_roll": 0.0,
+        "right_hip_yaw": 0.0,
+        "right_hip_roll": 0.0,
+        "right_hip_pitch": 0.0,
+        "right_knee": 0.0,
+        "right_ankle": 0.0
+    }
+}

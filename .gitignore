@@ -1,4 +1,7 @@
 __pycache__/
 mini_bdx_runtime.egg-info/
 build
-dist
+dist*.pyc
+imu_calib_data.pkl
+robot_saved_obs.pkl
+.venv/

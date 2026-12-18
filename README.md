@@ -1,4 +1,11 @@
-# Open Duck Mini Runtime
+# Open Duck Mini Runtime — versión RDK X5 + IMU DFRobot + mando PS4
+
+> **Esta es una adaptación** del [Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runtime)
+> para el **D-Robotics RDK X5**, el IMU **DFRobot SEN0696** y el mando **PS4**.
+> 👉 Sigue la guía: **[docs/RDK_X5_PS4_GUIA.md](docs/RDK_X5_PS4_GUIA.md)**
+>
+> Lo que sigue abajo es el README original (Raspberry Pi Zero 2W + BNO055 + Xbox).
+
 
 ## Simplified install via pre-built Duck image
 

@@ -155,7 +155,7 @@ if __name__ == "__main__":
         print("\nScript interrupted by user. Attempting to turn off motors...")
         try:
             print("Initializing HWI to turn off motors...")
-            hwi = HWI()
+            hwi = HWI(DuckConfig(ignore_default=True))
             for joint_name, joint_id in hwi.joints.items():
                 try:
                     print(f"Turning off motor '{joint_name}' (ID: {joint_id})...")

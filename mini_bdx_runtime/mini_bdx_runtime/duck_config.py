@@ -81,3 +81,37 @@ class DuckConfig:
                 "right_ankle": 0.0,
             },
         )
+
+        # ------------------------------------------------------------------
+        # Platform specific hardware (added for the RDK X5 port).
+        # Without a "platform" key the original Raspberry Pi hardware is used
+        # (BNO055 IMU, Xbox controller, blinka feet contacts).
+        # ------------------------------------------------------------------
+        self.config_json_path = config_json_path
+        self.platform = self.json_config.get("platform", "rpi")
+        rdk = self.platform == "rdk_x5"
+
+        self.serial_port = self.json_config.get("serial_port", "/dev/ttyACM0")
+
+        imu = self.json_config.get("imu", {})
+        self.imu_type = imu.get("type", "dfrobot_sen0696" if rdk else "bno055")
+        self.imu_i2c_bus = int(imu.get("i2c_bus", 5))
+        self.imu_i2c_address = int(str(imu.get("i2c_address", "0x4A")), 0)
+        self.imu_axes = imu.get("axes", ["x", "y", "z"])
+        self.imu_gyro_bias = imu.get("gyro_bias", [0.0, 0.0, 0.0])
+        self.imu_read_delay_s = float(imu.get("read_delay_s", 0.01))
+        self.imu_accel_range_g = int(imu.get("accel_range_g", 8))
+        self.imu_gyro_range_dps = int(imu.get("gyro_range_dps", 2000))
+
+        gamepad = self.json_config.get("gamepad", {})
+        self.gamepad_type = gamepad.get("type", "ps4" if rdk else "xbox")
+        self.gamepad_deadzone = float(gamepad.get("deadzone", 0.08))
+        self.gamepad_button_map = gamepad.get("button_map", {})
+        self.gamepad_axis_map = gamepad.get("axis_map", {})
+
+        feet = self.json_config.get("feet_contacts", {})
+        self.feet_backend = feet.get("backend", "hobot" if rdk else "blinka")
+        self.feet_left_pin = int(feet.get("left_pin", 15))
+        self.feet_right_pin = int(feet.get("right_pin", 13))
+        self.feet_active_low = bool(feet.get("active_low", True))
+        self.feet_fixed_value = feet.get("fixed_value", [True, True])

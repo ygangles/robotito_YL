@@ -5,20 +5,15 @@ import numpy as np
 from mini_bdx_runtime.rustypot_position_hwi import HWI
 from mini_bdx_runtime.onnx_infer import OnnxInfer
 
-from mini_bdx_runtime.raw_imu import Imu
 from mini_bdx_runtime.poly_reference_motion import PolyReferenceMotion
-from mini_bdx_runtime.xbox_controller import XBoxController
-from mini_bdx_runtime.feet_contacts import FeetContacts
-from mini_bdx_runtime.eyes import Eyes
-from mini_bdx_runtime.sounds import Sounds
-from mini_bdx_runtime.antennas import Antennas
-from mini_bdx_runtime.projector import Projector
+from mini_bdx_runtime.hardware import make_imu, make_controller, make_feet_contacts
 from mini_bdx_runtime.rl_utils import make_action_dict, LowPassActionFilter
 from mini_bdx_runtime.duck_config import DuckConfig
 
 import os
 
 HOME_DIR = os.path.expanduser("~")
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 class RLWalk:
@@ -26,7 +21,7 @@ class RLWalk:
         self,
         onnx_model_path: str,
         duck_config_path: str = f"{HOME_DIR}/duck_config.json",
-        serial_port: str = "/dev/ttyACM0",
+        serial_port: str = None,  # None -> "serial_port" of duck_config.json
         control_freq: float = 50,
         pid=[30, 0, 0],
         action_scale=0.25,
@@ -70,13 +65,13 @@ class RLWalk:
 
         self.start()
 
-        self.imu = Imu(
+        self.imu = make_imu(
+            self.duck_config,
             sampling_freq=int(self.control_freq),
-            user_pitch_bias=self.pitch_bias,
-            upside_down=self.duck_config.imu_upside_down,
+            pitch_bias=self.pitch_bias,
         )
 
-        self.feet_contacts = FeetContacts()
+        self.feet_contacts = make_feet_contacts(self.duck_config)
 
         # Scales
         self.action_scale = action_scale
@@ -96,11 +91,14 @@ class RLWalk:
 
         self.command_freq = 20  # hz
         if self.commands:
-            self.xbox_controller = XBoxController(self.command_freq)
+            # PS4 on the RDK X5, Xbox on the original Raspberry Pi (see duck_config.json "gamepad")
+            self.xbox_controller = make_controller(self.duck_config, self.command_freq)
 
         # Reference motion, but we only really need the length of one phase
         # TODO
-        self.PRM = PolyReferenceMotion("./polynomial_coefficients.pkl")
+        self.PRM = PolyReferenceMotion(
+            os.path.join(SCRIPT_DIR, "polynomial_coefficients.pkl")
+        )
         self.imitation_i = 0
         self.imitation_phase = np.array([0, 0])
         self.phase_frequency_factor = 1.0
@@ -109,15 +107,25 @@ class RLWalk:
         )
 
         # Optional expression features
+        # (imported lazily: they rely on Raspberry Pi libraries)
         if self.duck_config.eyes:
+            from mini_bdx_runtime.eyes import Eyes
+
             self.eyes = Eyes()
         if self.duck_config.projector:
+            from mini_bdx_runtime.projector import Projector
+
             self.projector = Projector()
         if self.duck_config.speaker:
+            from mini_bdx_runtime.sounds import Sounds
+
             self.sounds = Sounds(
-                volume=1.0, sound_directory="../mini_bdx_runtime/assets/"
+                volume=1.0,
+                sound_directory=os.path.join(SCRIPT_DIR, "../mini_bdx_runtime/assets/"),
             )
         if self.duck_config.antennas:
+            from mini_bdx_runtime.antennas import Antennas
+
             self.antennas = Antennas()
 
     def get_obs(self):
@@ -352,6 +360,12 @@ if __name__ == "__main__":
         required=False,
         default=f"{HOME_DIR}/duck_config.json",
     )
+    parser.add_argument(
+        "--serial_port",
+        type=str,
+        default=None,
+        help="servo driver port (default: serial_port of duck_config.json)",
+    )
     parser.add_argument("-a", "--action_scale", type=float, default=0.25)
     parser.add_argument("-p", type=int, default=30)
     parser.add_argument("-i", type=int, default=0)
@@ -387,6 +401,7 @@ if __name__ == "__main__":
     rl_walk = RLWalk(
         args.onnx_model_path,
         duck_config_path=args.duck_config_path,
+        serial_port=args.serial_port,
         action_scale=args.action_scale,
         pid=pid,
         control_freq=args.control_freq,

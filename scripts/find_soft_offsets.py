@@ -18,7 +18,8 @@ input(
     "Press any key to start. The robot will move to its zero position. Make sure it is safe to do so. At any time, press ctrl+c to stop, the motors will be turned off."
 )
 
-hwi = HWI(dummy_config)
+# offsets must start at 0 (dummy config), but use the serial port of ~/duck_config.json
+hwi = HWI(dummy_config, DuckConfig(ignore_default=True).serial_port)
 
 
 hwi.init_pos = hwi.zero_pos
