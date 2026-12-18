@@ -75,7 +75,7 @@ La placa de servos va por USB al RDK X5, igual que en el original. Debe aparecer
 En el robot (por SSH):
 
 ```bash
-git clone https://github.com/<USUARIO>/<REPO>.git ~/robotito
+git clone https://github.com/ygangles/robotito_YL.git ~/robotito
 cd ~/robotito
 bash rdk_x5/setup_rdk_x5.sh
 # cierra la sesión SSH y vuelve a entrar
