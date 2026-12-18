@@ -25,7 +25,7 @@ Los detalles de cada paso (conexiones, emparejar el mando, problemas frecuentes)
 ## Etapa 0: Instalación
 
 ```bash
-git clone <URL-DEL-REPO> ~/robotito
+git clone https://github.com/ygangles/robotito_YL.git ~/robotito
 cd ~/robotito && bash rdk_x5/setup_rdk_x5.sh
 # cerrar la sesión de la terminal y volver a entrar
 ```
