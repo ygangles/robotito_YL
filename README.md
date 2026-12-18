@@ -2,7 +2,9 @@
 
 > **Esta es una adaptación** del [Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runtime)
 > para el **D-Robotics RDK X5**, el IMU **DFRobot SEN0696** y el mando **PS4**.
-> 👉 Sigue la guía: **[docs/RDK_X5_PS4_GUIA.md](docs/RDK_X5_PS4_GUIA.md)**
+> - 📘 Guía de instalación y uso: **[docs/RDK_X5_PS4_GUIA.md](docs/RDK_X5_PS4_GUIA.md)**
+> - ✅ Plan de pruebas por etapas: **[docs/PLAN_DE_PRUEBAS.md](docs/PLAN_DE_PRUEBAS.md)**
+> - 🤝 Cómo trabajamos con GitHub: **[CONTRIBUTING.md](CONTRIBUTING.md)**
 >
 > Lo que sigue abajo es el README original (Raspberry Pi Zero 2W + BNO055 + Xbox).
 

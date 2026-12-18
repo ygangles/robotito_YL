@@ -12,6 +12,9 @@ para nuestro hardware:
 | Servos | Feetech STS3215 por USB (`/dev/ttyACM0`) | igual |
 | Política | `BEST_WALK_ONNX_2.onnx` | igual (ya incluida en `policies/`) |
 
+> El orden de las pruebas, con lo que debe cumplir cada una, está en **[PLAN_DE_PRUEBAS.md](PLAN_DE_PRUEBAS.md)**.
+> Se trabaja desde la terminal de la RDK (por ejemplo, la terminal remota de RDK Studio), no desde Windows.
+
 **Objetivo de esta etapa:** teleoperación con el mando PS4 (caminar + mover la cabeza). Ojos, antenas,
 proyector y parlante quedan desactivados.
 
@@ -262,19 +265,5 @@ reentrenar con [Open_Duck_Playground](https://github.com/apirrone/Open_Duck_Play
 
 ## 10. Trabajo en equipo con GitHub
 
-- `origin` = nuestro repo en GitHub. `upstream` = el repo original de apirrone (para traer mejoras).
-- Rama `main` = lo que funciona en el robot. Cada cambio se hace en una rama nueva y se integra con un Pull Request.
-
-```bash
-# en el robot (colaborador)
-cd ~/robotito
-git pull                          # traer lo último
-git checkout -b prueba-imu        # rama para tus cambios
-# ... editar, probar ...
-git add -A && git commit -m "Ajusto read_delay del IMU"
-git push -u origin prueba-imu     # y abre el Pull Request en GitHub
-```
-
-- `~/duck_config.json` **no** está en el repo: es propio de cada robot (offsets, ejes del IMU). Si quieres
-  respaldarlo, cópialo a `configs/mi_robot.json` y súbelo.
-- Para traer cambios del repo original: `git fetch upstream && git merge upstream/v2`.
+Ver **[CONTRIBUTING.md](../CONTRIBUTING.md)**: Issues para reportar, una rama y un Pull Request por cambio,
+y probar en el robot antes de integrar a `main`.

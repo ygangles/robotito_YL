@@ -1,0 +1,62 @@
+name: Reporte de prueba
+description: Resultado de una etapa del plan de pruebas en el robot (funcione o no)
+title: "[Etapa N] "
+labels: ["prueba"]
+body:
+  - type: dropdown
+    id: etapa
+    attributes:
+      label: Etapa (docs/PLAN_DE_PRUEBAS.md)
+      options:
+        - "0 - Instalación"
+        - "1 - Mando PS4"
+        - "2 - IMU"
+        - "3 - Sensores de pie"
+        - "4 - Motores uno por uno"
+        - "5 - Offsets y postura inicial"
+        - "6 - Cabeza con el mando"
+        - "7 - Caminar"
+    validations:
+      required: true
+  - type: dropdown
+    id: resultado
+    attributes:
+      label: ¿Cumplió el criterio?
+      options: ["Sí", "No", "En parte"]
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Versión del código
+      description: Salida de `git log --oneline -1` en el robot
+    validations:
+      required: true
+  - type: textarea
+    id: comando
+    attributes:
+      label: Comando ejecutado
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: salida
+    attributes:
+      label: Salida completa de la terminal
+      description: Pegar como texto (no captura). Si es muy larga, adjuntar el archivo generado con `2>&1 | tee salida.txt`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué se esperaba y qué pasó
+  - type: textarea
+    id: config
+    attributes:
+      label: Contenido de ~/duck_config.json (si aplica)
+      render: json
+  - type: textarea
+    id: extra
+    attributes:
+      label: Fotos, videos u observaciones
