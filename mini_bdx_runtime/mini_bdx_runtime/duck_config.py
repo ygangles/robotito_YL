@@ -97,6 +97,13 @@ class DuckConfig:
         # "bno055_smbus": BNO055 (DFRobot SEN0253) read with smbus2 (RDK X5)
         # "bno055": original adafruit/blinka driver (Raspberry Pi)
         self.imu_type = imu.get("type", "bno055_smbus" if rdk else "bno055")
+        if self.imu_type in ("dfrobot_sen0696", "sen0696"):
+            # Old configs written before switching to the SEN0253 (BNO055)
+            print(
+                f'WARNING: imu type "{self.imu_type}" is obsolete, using "bno055_smbus" '
+                f"(DFRobot SEN0253). Update \"imu\" -> \"type\" in {config_json_path}"
+            )
+            self.imu_type = "bno055_smbus"
         self.imu_i2c_bus = int(imu.get("i2c_bus", 5))
         self.imu_i2c_address = int(str(imu.get("i2c_address", "0x28")), 0)
         self.imu_mode = imu.get("mode", "NDOF")

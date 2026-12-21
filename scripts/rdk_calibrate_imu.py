@@ -95,6 +95,12 @@ print(f"peak gyro z = {peak:+.2f} rad/s  ->", "OK" if peak > 0.3 else "UNEXPECTE
 with open(args.duck_config_path, "r") as f:
     data = json.load(f)
 data.setdefault("imu", {})
+data["imu"]["type"] = "bno055_smbus"
+# remove keys left over from the old SEN0696 config
+for k in ("read_delay_s", "accel_range_g", "gyro_range_dps"):
+    data["imu"].pop(k, None)
+data["imu"]["i2c_address"] = hex(cfg.imu_i2c_address)
+data["imu"].setdefault("mode", cfg.imu_mode)
 data["imu"]["axes"] = axes
 data["imu"]["gyro_bias"] = [round(float(v), 5) for v in gyro_bias]
 with open(args.duck_config_path, "w") as f:

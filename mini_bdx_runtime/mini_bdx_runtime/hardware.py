@@ -27,7 +27,10 @@ def make_imu(duck_config: DuckConfig, sampling_freq=50, pitch_bias=0):
             user_pitch_bias=pitch_bias,
             upside_down=duck_config.imu_upside_down,
         )
-    raise ValueError(f"Unknown imu type: {duck_config.imu_type}")
+    raise ValueError(
+        f'Unknown imu type "{duck_config.imu_type}" in {duck_config.config_json_path}. '
+        'Use "bno055_smbus" (RDK X5, SEN0253) or "bno055" (Raspberry Pi).'
+    )
 
 
 def make_controller(duck_config: DuckConfig, command_freq=20, only_head_control=False):

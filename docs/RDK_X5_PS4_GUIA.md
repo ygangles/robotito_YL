@@ -253,6 +253,7 @@ Parámetros útiles: `-p 30` (rigidez de los servos), `--cutoff_frequency 40` (f
 | Síntoma | Qué revisar |
 |---|---|
 | `No BNO055 at 0x28` | cables SDA/SCL, `i2cdetect -y -r 5` (si aparece 29, pon `"i2c_address": "0x29"`), `"i2c_bus"` |
+| `Unknown imu type "dfrobot_sen0696"` o aviso `obsolete` | `~/duck_config.json` es de antes del cambio de IMU: en `"imu"` pon `"type": "bno055_smbus"` y `"i2c_address": "0x28"` (o vuelve a correr `rdk_calibrate_imu.py`, que ahora lo corrige solo) |
 | `read error` frecuentes en `--raw` | cables cortos y firmes; el BNO055 es sensible a cables largos o flojos en I2C |
 | `Permission denied: /dev/ttyACM0` o `/dev/i2c-5` | ¿cerraste sesión después del setup? `groups` debe incluir `dialout` e `i2c` |
 | El mando no aparece | `ls /dev/input/js*`, `evtest`; ¿grupo `input`? |
