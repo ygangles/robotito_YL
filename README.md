@@ -5,7 +5,7 @@ Robot bípedo basado en el [Open Duck Mini v2](https://github.com/apirrone/Open_
 | Componente | Nuestro robot |
 |---|---|
 | Computadora | **D-Robotics RDK X5 (8 GB)** |
-| IMU | **DFRobot Gravity 10DOF SEN0696** (BMI323), por I2C |
+| IMU | **DFRobot Gravity 10DOF SEN0253** (BNO055 + BMP280), por I2C |
 | Mando | **PS4 DualShock 4** (USB o Bluetooth) |
 | Servos | Feetech STS3215 (14 servos), placa por USB |
 | Control de caminata | Política RL `policies/BEST_WALK_ONNX_2.onnx` |
@@ -42,7 +42,7 @@ bash rdk_x5/setup_rdk_x5.sh
 
 ```
 mini_bdx_runtime/mini_bdx_runtime/   código del robot
-    dfrobot_imu.py                   driver del IMU SEN0696
+    bno055_imu.py                    driver del IMU BNO055 (SEN0253)
     ps4_controller.py                driver del mando PS4
     hardware.py                      elige IMU, mando y sensores según ~/duck_config.json
 scripts/

@@ -85,7 +85,7 @@ class DuckConfig:
         # ------------------------------------------------------------------
         # Platform specific hardware (added for the RDK X5 port).
         # Without a "platform" key the original Raspberry Pi hardware is used
-        # (BNO055 IMU, Xbox controller, blinka feet contacts).
+        # (BNO055 IMU with adafruit/blinka, Xbox controller, blinka feet contacts).
         # ------------------------------------------------------------------
         self.config_json_path = config_json_path
         self.platform = self.json_config.get("platform", "rpi")
@@ -94,14 +94,14 @@ class DuckConfig:
         self.serial_port = self.json_config.get("serial_port", "/dev/ttyACM0")
 
         imu = self.json_config.get("imu", {})
-        self.imu_type = imu.get("type", "dfrobot_sen0696" if rdk else "bno055")
+        # "bno055_smbus": BNO055 (DFRobot SEN0253) read with smbus2 (RDK X5)
+        # "bno055": original adafruit/blinka driver (Raspberry Pi)
+        self.imu_type = imu.get("type", "bno055_smbus" if rdk else "bno055")
         self.imu_i2c_bus = int(imu.get("i2c_bus", 5))
-        self.imu_i2c_address = int(str(imu.get("i2c_address", "0x4A")), 0)
+        self.imu_i2c_address = int(str(imu.get("i2c_address", "0x28")), 0)
+        self.imu_mode = imu.get("mode", "NDOF")
         self.imu_axes = imu.get("axes", ["x", "y", "z"])
         self.imu_gyro_bias = imu.get("gyro_bias", [0.0, 0.0, 0.0])
-        self.imu_read_delay_s = float(imu.get("read_delay_s", 0.01))
-        self.imu_accel_range_g = int(imu.get("accel_range_g", 8))
-        self.imu_gyro_range_dps = int(imu.get("gyro_range_dps", 2000))
 
         gamepad = self.json_config.get("gamepad", {})
         self.gamepad_type = gamepad.get("type", "ps4" if rdk else "xbox")

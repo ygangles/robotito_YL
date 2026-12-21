@@ -8,18 +8,16 @@ from mini_bdx_runtime.duck_config import DuckConfig
 
 
 def make_imu(duck_config: DuckConfig, sampling_freq=50, pitch_bias=0):
-    if duck_config.imu_type == "dfrobot_sen0696":
-        from mini_bdx_runtime.dfrobot_imu import DFRobotImu
+    if duck_config.imu_type == "bno055_smbus":
+        from mini_bdx_runtime.bno055_imu import BNO055Imu
 
-        return DFRobotImu(
+        return BNO055Imu(
             sampling_freq=sampling_freq,
             i2c_bus=duck_config.imu_i2c_bus,
             i2c_address=duck_config.imu_i2c_address,
+            mode=duck_config.imu_mode,
             axes=duck_config.imu_axes,
             gyro_bias=duck_config.imu_gyro_bias,
-            read_delay_s=duck_config.imu_read_delay_s,
-            accel_range_g=duck_config.imu_accel_range_g,
-            gyro_range_dps=duck_config.imu_gyro_range_dps,
         )
     if duck_config.imu_type == "bno055":
         from mini_bdx_runtime.raw_imu import Imu

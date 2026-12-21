@@ -5,14 +5,20 @@
     "imu_upside_down": false,
     "phase_frequency_factor_offset": 0.0,
     "imu": {
-        "type": "dfrobot_sen0696",
+        "type": "bno055_smbus",
         "i2c_bus": 5,
-        "i2c_address": "0x4A",
-        "axes": ["x", "y", "z"],
-        "gyro_bias": [0.0, 0.0, 0.0],
-        "read_delay_s": 0.01,
-        "accel_range_g": 8,
-        "gyro_range_dps": 2000
+        "i2c_address": "0x28",
+        "mode": "NDOF",
+        "axes": [
+            "x",
+            "y",
+            "z"
+        ],
+        "gyro_bias": [
+            0.0,
+            0.0,
+            0.0
+        ]
     },
     "gamepad": {
         "type": "ps4",
@@ -25,7 +31,10 @@
         "left_pin": 15,
         "right_pin": 13,
         "active_low": true,
-        "fixed_value": [true, true]
+        "fixed_value": [
+            true,
+            true
+        ]
     },
     "expression_features": {
         "eyes": false,

@@ -1,5 +1,5 @@
 """
-Guided calibration of the DFRobot SEN0696 IMU (no motors move).
+Guided calibration of the BNO055 IMU (DFRobot SEN0253), no motors move.
 
 Finds automatically how the IMU board is mounted (chip axes -> robot axes) and the gyro bias,
 and saves them into ~/duck_config.json ("imu" -> "axes", "gyro_bias").
@@ -20,7 +20,7 @@ import time
 
 import numpy as np
 
-from mini_bdx_runtime.dfrobot_imu import SEN0696, axes_to_matrix
+from mini_bdx_runtime.bno055_imu import BNO055, axes_to_matrix
 from mini_bdx_runtime.duck_config import DuckConfig
 
 parser = argparse.ArgumentParser()
@@ -28,16 +28,17 @@ parser.add_argument("--duck_config_path", default=os.path.expanduser("~/duck_con
 args = parser.parse_args()
 
 cfg = DuckConfig(config_json_path=args.duck_config_path, ignore_default=True)
-s = SEN0696(cfg.imu_i2c_bus, cfg.imu_i2c_address, cfg.imu_read_delay_s, cfg.imu_accel_range_g, cfg.imu_gyro_range_dps)
+s = BNO055(cfg.imu_i2c_bus, cfg.imu_i2c_address, cfg.imu_mode)
 
 
 def mean_reading(seconds=2.0):
     a_list, g_list = [], []
     t0 = time.time()
     while time.time() - t0 < seconds:
-        a, g = s.read_raw()
+        a, g = s.read_raw()  # m/s^2, rad/s (chip frame)
         a_list.append(a)
         g_list.append(g)
+        time.sleep(0.01)  # the BNO055 updates at 100 Hz
     return np.mean(a_list, axis=0), np.mean(g_list, axis=0), np.std(a_list, axis=0)
 
 
@@ -53,8 +54,8 @@ def spec(i, sign):
 print("\n=== 1/3: put the robot UPRIGHT (standing or held vertical) and DO NOT move it ===")
 input("Press Enter when ready...")
 a_up, g_still, a_std = mean_reading(3.0)
-print(f"chip accel = {np.around(a_up, 3)} g, noise = {np.around(a_std, 4)}")
-if a_std.max() > 0.05:
+print(f"chip accel = {np.around(a_up, 2)} m/s2, noise = {np.around(a_std, 3)}")
+if a_std.max() > 0.5:
     print("WARNING: the robot was moving, results may be wrong")
 z_i, z_s = dominant(a_up)  # +g appears on the axis pointing UP
 
@@ -75,7 +76,7 @@ y_i, y_s = dominant(ey)
 
 axes = [spec(x_i, x_s), spec(y_i, y_s), spec(z_i, z_s)]
 M = axes_to_matrix(axes)
-gyro_bias = M @ np.deg2rad(g_still)
+gyro_bias = M @ g_still
 print(f"\nIMU axes mapping (robot x, y, z) = {axes}")
 print(f"gyro bias [rad/s] = {np.around(gyro_bias, 4)}")
 
@@ -85,7 +86,8 @@ gz = []
 t0 = time.time()
 while time.time() - t0 < 3:
     _, g = s.read_raw()
-    gz.append((M @ np.deg2rad(g) - gyro_bias)[2])
+    gz.append((M @ g - gyro_bias)[2])
+    time.sleep(0.01)
 gz = np.array(gz)
 peak = gz[np.argmax(np.abs(gz))]
 print(f"peak gyro z = {peak:+.2f} rad/s  ->", "OK" if peak > 0.3 else "UNEXPECTED (did you rotate left?)")

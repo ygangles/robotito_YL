@@ -1,4 +1,4 @@
-# Open Duck Mini en RDK X5 + IMU DFRobot SEN0696 + mando PS4
+# Open Duck Mini en RDK X5 + IMU DFRobot SEN0253 (BNO055) + mando PS4
 
 Este repo es una adaptación del [Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runtime) (rama `v2`)
 para nuestro hardware:
@@ -6,7 +6,7 @@ para nuestro hardware:
 | | Original | Nuestra versión |
 |---|---|---|
 | Computadora | Raspberry Pi Zero 2W | **D-Robotics RDK X5 (8 GB)** |
-| IMU | Adafruit BNO055 (I2C) | **DFRobot Gravity 10DOF SEN0696** (BMI323 + BMM350 + BMP581), I2C |
+| IMU | Adafruit BNO055 (I2C) | **DFRobot Gravity 10DOF SEN0253** (BNO055 + BMP280), I2C: **el mismo chip BNO055** |
 | Mando | Xbox One | **PS4 DualShock 4** (USB o Bluetooth) |
 | GPIO (sensores de pie) | adafruit blinka | **Hobot.GPIO** |
 | Servos | Feetech STS3215 por USB (`/dev/ttyACM0`) | igual |
@@ -22,9 +22,10 @@ proyector y parlante quedan desactivados.
 
 ## Qué cambió respecto al repo original
 
-- `mini_bdx_runtime/mini_bdx_runtime/dfrobot_imu.py`: **nuevo**, driver del SEN0696 por I2C (smbus2).
-  Entrega lo mismo que el BNO055 original: giroscopio en rad/s y acelerómetro en m/s² en el marco del robot
-  (x adelante, y izquierda, z arriba).
+- `mini_bdx_runtime/mini_bdx_runtime/bno055_imu.py`: **nuevo**, driver del BNO055 por I2C (smbus2). El driver
+  original usa la librería adafruit blinka, que no es compatible con el RDK X5. Entrega lo mismo que el original:
+  giroscopio en rad/s y acelerómetro en m/s² en el marco del robot (x adelante, y izquierda, z arriba). Como el chip es
+  el mismo, los datos coinciden con los que usó la política de caminata.
 - `mini_bdx_runtime/mini_bdx_runtime/ps4_controller.py`: **nuevo**, mando PS4 con la misma interfaz que
   `xbox_controller.py`, más zona muerta para los sticks, funciona sin pantalla (SSH) y, si el mando se
   desconecta, los comandos de caminata pasan a cero y se reconecta solo.
@@ -44,17 +45,18 @@ Si `duck_config.json` no tiene la clave `"platform"`, el código se comporta igu
 
 ## 0. Conexiones
 
-### IMU SEN0696 → header de 40 pines del RDK X5
+### IMU SEN0253 → header de 40 pines del RDK X5
 
-| IMU (Gravity) | RDK X5 (pin físico) |
+| IMU (conector Gravity) | RDK X5 (pin físico) |
 |---|---|
 | `+` (VCC) | pin 1 (3.3 V) |
 | `-` (GND) | pin 6 (GND) |
-| `C/R` (SCL) | pin 5 (I2C5 SCL) |
-| `D/T` (SDA) | pin 3 (I2C5 SDA) |
+| `C` (SCL) | pin 5 (I2C5 SCL) |
+| `D` (SDA) | pin 3 (I2C5 SDA) |
 
-- El interruptor del módulo debe estar en **I2C** (el modo se guarda y se aplica al **reiniciar** el módulo).
-- Los DIP A0/A1 en 0/0 dan la dirección **0x4A**, que es la que usa la config por defecto.
+- Direcciones I2C: **BNO055 = 0x28** (la que usa la config por defecto; puede ser 0x29 según el pin `I2C_ADDR`)
+  y **BMP280 = 0x76** (barómetro, no se usa).
+- Los pines PS1/PS2 deben quedar en 0/0 (modo I2C, el valor de fábrica).
 - Fija el IMU **rígido** al cuerpo del robot (sin espuma ni juego). La orientación no importa: se calibra en el paso 4.
 
 ### Sensores de pie (opcional pero recomendado, la política los usa)
@@ -88,7 +90,7 @@ Comprobación rápida:
 
 ```bash
 ls /dev/i2c-*            # debe existir /dev/i2c-5
-sudo i2cdetect -y -r 5   # debe aparecer 4a
+sudo i2cdetect -y -r 5   # deben aparecer 28 (BNO055) y 76 (BMP280)
 ls /dev/ttyACM*          # placa de servos
 ```
 
@@ -148,11 +150,12 @@ stick derecho a la izquierda → `yaw` positivo.
 ## 4. Probar y calibrar el IMU (no mueve motores)
 
 ```bash
-python scripts/rdk_check_imu.py --raw    # datos del chip y frecuencia de lectura
+python scripts/rdk_check_imu.py --raw    # datos del chip, calibración interna y frecuencia de lectura
 ```
 
-Debe mostrar |a| ≈ 1.0 g en reposo y una frecuencia de lectura de más de 50 Hz. Si no llega a 50 Hz, baja
-`"read_delay_s"` (por ejemplo a 0.003) y revisa que las lecturas sigan siendo estables.
+Debe mostrar |a| ≈ 9.8 m/s² en reposo, una frecuencia de lectura de más de 50 Hz y `errors=0`.
+`calib sys/gyr/acc/mag` es la autocalibración interna del BNO055 (0 a 3): el giroscopio llega a 3 tras unos segundos
+quieto, y el magnetómetro sube moviendo el robot en forma de 8. No hace falta que todo llegue a 3 para caminar.
 
 **Calibración guiada** (detecta cómo está montado el IMU y el bias del giroscopio, y lo guarda en `~/duck_config.json`):
 
@@ -249,17 +252,17 @@ Parámetros útiles: `-p 30` (rigidez de los servos), `--cutoff_frequency 40` (f
 
 | Síntoma | Qué revisar |
 |---|---|
-| `No answer from SEN0696` | cables SDA/SCL, interruptor en I2C (reiniciar el módulo), `i2cdetect -y -r 5`, `"i2c_bus"` |
+| `No BNO055 at 0x28` | cables SDA/SCL, `i2cdetect -y -r 5` (si aparece 29, pon `"i2c_address": "0x29"`), `"i2c_bus"` |
+| `read error` frecuentes en `--raw` | cables cortos y firmes; el BNO055 es sensible a cables largos o flojos en I2C |
 | `Permission denied: /dev/ttyACM0` o `/dev/i2c-5` | ¿cerraste sesión después del setup? `groups` debe incluir `dialout` e `i2c` |
 | El mando no aparece | `ls /dev/input/js*`, `evtest`; ¿grupo `input`? |
 | Se cae hacia adelante o atrás apenas arranca | ejes del IMU mal: repite el paso 4 |
 | Vibra o tiembla | baja `-p` (25), usa `--cutoff_frequency 40`, revisa offsets |
 | `Policy control budget exceeded` | el lazo no llega a 50 Hz: mira la frecuencia del IMU (`--raw`) |
 
-**Importante:** la política fue entrenada con los datos del BNO055. El SEN0696 entrega las mismas magnitudes
-(aceleración con gravedad en m/s² y velocidad angular en rad/s), pero con otro ruido y otra latencia. Si el robot
-camina mal teniendo los ejes bien, los siguientes pasos son ajustar `-p` y `--cutoff_frequency`, y más adelante
-reentrenar con [Open_Duck_Playground](https://github.com/apirrone/Open_Duck_Playground).
+**Sobre el IMU:** usamos el mismo chip BNO055 que el robot original, así que la política recibe datos del mismo tipo
+con los que funciona. Lo único que cambia es cómo está montado el módulo, y eso lo corrige la calibración del paso 4.
+Si el robot camina mal teniendo los ejes bien, ajusta `-p` y `--cutoff_frequency`.
 
 ---
 

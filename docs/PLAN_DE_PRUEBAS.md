@@ -51,13 +51,13 @@ Probar primero con cable USB y después por Bluetooth.
 ## Etapa 2: IMU (sin motores)
 
 ```bash
-sudo i2cdetect -y -r 5                  # debe aparecer 4a
-python scripts/rdk_check_imu.py --raw   # |a| ≈ 1.0 g y frecuencia de lectura
+sudo i2cdetect -y -r 5                  # deben aparecer 28 (BNO055) y 76
+python scripts/rdk_check_imu.py --raw   # |a| ≈ 9.8 m/s², frecuencia y errores
 python scripts/rdk_calibrate_imu.py     # calibración guiada (3 posiciones)
 python scripts/rdk_check_imu.py
 ```
 
-- [ ] La lectura va a **más de 50 Hz**.
+- [ ] La lectura va a **más de 50 Hz** y con `errors=0`.
 - [ ] Vertical y quieto: accelero ≈ [0, 0, +9.8].
 - [ ] Nariz hacia abajo: accelero x **negativo**.
 - [ ] Inclinado hacia su derecha: accelero y **positivo**.

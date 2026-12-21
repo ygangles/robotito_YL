@@ -1,8 +1,8 @@
 """
-Step 2 test: DFRobot SEN0696 IMU (no motors move).
+Step 2 test: BNO055 IMU (DFRobot SEN0253), no motors move.
 
-  python scripts/rdk_check_imu.py            -> prints gyro (rad/s) and accelero (m/s^2) in the ROBOT frame
-  python scripts/rdk_check_imu.py --raw      -> prints chip-frame data (g, deg/s) and the read rate
+  python scripts/rdk_check_imu.py            -> gyro (rad/s) and accelero (m/s^2) in the ROBOT frame
+  python scripts/rdk_check_imu.py --raw      -> chip-frame data, BNO055 calibration status and read rate
 
 Robot upright and still: accelero ~= [0, 0, +9.8], gyro ~= [0, 0, 0].
 If not, run scripts/rdk_calibrate_imu.py
@@ -23,16 +23,27 @@ args = parser.parse_args()
 cfg = DuckConfig(ignore_default=True)
 
 if args.raw:
-    from mini_bdx_runtime.dfrobot_imu import SEN0696
+    from mini_bdx_runtime.bno055_imu import BNO055
 
-    s = SEN0696(cfg.imu_i2c_bus, cfg.imu_i2c_address, cfg.imu_read_delay_s, cfg.imu_accel_range_g, cfg.imu_gyro_range_dps)
-    n, t0 = 0, time.time()
+    s = BNO055(cfg.imu_i2c_bus, cfg.imu_i2c_address, cfg.imu_mode)
+    n, errors, t0 = 0, 0, time.time()
     while True:
-        a, g = s.read_raw()
+        try:
+            a, g = s.read_raw()
+        except OSError as e:
+            errors += 1
+            print("read error:", e)
+            continue
         n += 1
-        if n % 10 == 0:
+        time.sleep(0.01)  # the BNO055 updates at 100 Hz
+        if n % 25 == 0:
             hz = n / (time.time() - t0)
-            print(f"chip accel[g]={np.around(a, 3)} |a|={np.linalg.norm(a):.3f}  chip gyro[dps]={np.around(g, 1)}  rate={hz:.0f} Hz")
+            sys_c, gyr_c, acc_c, mag_c = s.calibration_status()
+            print(
+                f"chip accel[m/s2]={np.around(a, 2)} |a|={np.linalg.norm(a):.2f}  "
+                f"chip gyro[rad/s]={np.around(g, 3)}  rate={hz:.0f} Hz  errors={errors}  "
+                f"calib sys/gyr/acc/mag={sys_c}/{gyr_c}/{acc_c}/{mag_c}"
+            )
 else:
     imu = make_imu(cfg, sampling_freq=50)
     while True:
